@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MashupAI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div id="healthBar" class="healthbar hidden" role="alert"></div>
+  <header class="bar">
+    <div class="brand">Mashup<i>AI</i></div>
+    <div class="seg" role="tablist" aria-label="Main view"><button id="vDecks" role="tab" class="on" aria-selected="true">Decks</button><button id="vMash" role="tab" aria-selected="false" disabled title="Render a mashup to see it here">Mashup</button></div>
+    <label class="master" title="Tempo both decks sync to when no other deck is playing">Master tempo
+      <input id="masterBpm" class="num" type="number" value="120" min="60" max="200" step="0.5" aria-label="Master tempo in BPM">
+    </label>
+    <button id="syncBoth" class="hw">Sync both</button>
+    <div class="bar-right">
+      <div class="hx" id="hx"></div>
+      <button id="folderBtn" class="folderbtn" title="Choose the folder where your music files live"><span id="folderLabel">Link music folder</span></button>
+      <div id="spHead"></div>
+      <button id="aiToggle" class="narrow-only">AI mashup</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="mashview" id="mashView" aria-label="Rendered mashup">
+      <div class="mhead">
+        <button id="mPlay" class="play" aria-label="Play or pause the mashup">Play</button>
+        <div class="mt"><b id="mTitle">Your mashup</b><span id="mMeta" class="num"></span></div>
+        <div class="mpos"><span id="mTime" class="num">0:00 / 0:00</span><span id="mPos" class="num"></span></div>
+        <a id="dl" class="btn">Download MP3</a>
+      </div>
+      <div class="mtl"><canvas id="mTL" aria-label="Whole mashup timeline, click to seek"></canvas></div>
+      <div class="mzoom"><canvas id="mZoom" aria-label="Close-up of the beat grid around the playhead"></canvas></div>
+      <div class="mevents" id="mEvents" aria-label="What happens when"></div>
+      <audio id="mixAudio" preload="auto"></audio>
+    </section>
+    <section class="waves" aria-label="Waveforms">
+      <div class="wrow a"><div class="wtag">A</div><canvas class="scroll" id="scrollA" aria-label="Deck A waveform"></canvas><div class="wempty" id="emptyA">Drag a song here, or press A on a row in the library</div><canvas class="over" id="overA" aria-label="Deck A overview, click to seek"></canvas></div>
+      <div class="wrow b"><div class="wtag">B</div><canvas class="scroll" id="scrollB" aria-label="Deck B waveform"></canvas><div class="wempty" id="emptyB">Drag a song here, or press B on a row in the library</div><canvas class="over" id="overB" aria-label="Deck B overview, click to seek"></canvas></div>
+    </section>
+
+    <section class="console" aria-label="Decks and mixer">
+      <div class="deck a" id="deckA"></div>
+      <div class="mixer" id="mixer"></div>
+      <div class="deck b" id="deckB"></div>
+    </section>
+
+    <section class="library" aria-label="Library">
+      <nav class="side" id="side" aria-label="Sources"></nav>
+      <div class="lib" id="lib">
+        <div class="tools" id="tools"></div>
+        <div class="tw" id="tw"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="ai" id="aiPanel" aria-label="AI mashup">
+    <div class="aihead">AI mashup</div>
+    <div class="aibody">
+      <section>
+        <h3>Songs in this mashup</h3>
+        <div class="q" id="queue"></div>
+      </section>
+      <section>
+        <h3>What do you want?</h3>
+        <textarea id="req" aria-label="Describe the mashup you want" placeholder="Example: smooth 16-bar blends, build the energy up, about 3 minutes, keep the original tempo where possible"></textarea>
+        <div class="chips" id="chips"></div>
+        <details style="margin-top:10px"><summary>Options</summary>
+          <div class="opts">
+            <label class="f">Style<select id="pCre"><option value="">creative (default)</option><option value="clean">clean blends</option><option value="creative">creative</option><option value="wild">wild</option></select></label>
+            <label class="f">Transition<select id="pStyle"><option value="">auto</option><option value="quick">quick, 4 bars</option><option value="blend">blend, 8 bars</option><option value="long">long, 16 bars</option></select></label>
+            <label class="f">Order<select id="pOrder"><option value="">auto</option><option value="keep">keep my order</option></select></label>
+            <label class="f">Energy<select id="pEnergy"><option value="">flat</option><option value="build">build up</option><option value="drop">wind down</option></select></label>
+            <label class="f">Key matching<select id="pKey"><option value="">on</option><option value="off">off</option></select></label>
+            <label class="f">Target BPM<input id="pBpm" class="num" type="number" min="60" max="200" step="0.5" placeholder="auto"></label>
+            <label class="f">Length in minutes<input id="pLen" class="num" type="number" min="0.5" max="120" step="0.5" placeholder="full"></label>
+          </div>
+        </details>
+      </section>
+      <div><button class="aibtn" id="planBtn" style="width:100%">Plan mashup</button><div class="msg" id="planMsg" role="status" style="margin-top:6px"></div><div class="hint" id="planHint" style="margin-top:4px"></div></div>
+      <div id="plan"></div>
+    </div>
+  </aside>
+</div>
+
+<dialog id="folderDlg">
+  <div class="dh">Choose your music folder</div>
+  <div class="db">
+    <div class="msg">Pick the folder that holds your song files. The app only reads it, and subfolders are included. Your files are never moved, copied or deleted.</div>
+    <div class="dshort" id="dShort"></div>
+    <form class="dpath" id="dForm"><input id="dPath" aria-label="Folder path" spellcheck="false"><button>Open</button></form>
+    <div class="dlist" id="dList"></div>
+  </div>
+  <div class="df"><span class="info" id="dInfo"></span><button id="dCancel">Cancel</button><button class="aibtn" id="dUse">Use this folder</button></div>
+</dialog>
+<input id="fileInput" type="file" accept="audio/*,.flac,.m4a,.aiff,.aif,.opus" multiple hidden>
+<div id="toastHost"></div>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+<script src="live.js"></script>
+</body>
+</html>

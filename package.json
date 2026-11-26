@@ -1,0 +1,26 @@
+{
+  "name": "mashupai",
+  "version": "1.0.0",
+  "description": "AI DJ mashup maker",
+  "main": "electron/main.js",
+  "author": "MashupAI",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "backend": "python scripts/build_backend.py",
+    "dist:win": "npm run backend && electron-builder --win nsis",
+    "dist:mac": "npm run backend && electron-builder --mac dmg"
+  },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" },
+  "build": {
+    "appId": "app.mashupai.desktop",
+    "productName": "MashupAI",
+    "files": ["electron/**/*"],
+    "extraResources": [
+      { "from": "build/backend", "to": "backend" },
+      { "from": "build/ffmpeg", "to": "ffmpeg" }
+    ],
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg", "category": "public.app-category.music" }
+  }
+}

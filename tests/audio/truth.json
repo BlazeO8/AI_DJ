@@ -1,0 +1,20 @@
+{
+  "track_a_100bpm_Aminor.wav": {
+    "bpm": 100,
+    "first_beat": 0.0,
+    "key": "A minor",
+    "intro_bars": 4
+  },
+  "track_b_126bpm_Eminor.wav": {
+    "bpm": 126,
+    "first_beat": 0.37,
+    "key": "E minor",
+    "intro_bars": 4
+  },
+  "track_c_118bpm_Fsminor.wav": {
+    "bpm": 118,
+    "first_beat": 0.12,
+    "key": "F# minor",
+    "intro_bars": 2
+  }
+}
