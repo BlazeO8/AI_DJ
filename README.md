@@ -106,6 +106,9 @@ Tested with three Bollywood tracks plus a mashup made from them (the author can'
 
 **Merge here.** Play a song on a deck, stop at the exact moment you want it to join (e.g. the repeated "bar bar bar"), press **Merge here**. The AI starts that song's hook on the nearest bar and builds the join around it (`overrides.hook_times`). Merge points survive re-planning and are saved with projects.
 
+## New look (v2)
+Colour tells you who is acting: turmeric = deck A, peacock teal = deck B, rani pink = the AI (Plan, Live, Render, hooks). Aubergine-black base, sentence-case labels, rounded controls. The header now has just **Live DJ** plus a **More** menu (Record, History, Projects, MIDI, Shortcuts). The AI panel is titled **AI DJ**; the key wheel moved to the bottom of it. Waveforms and decks are larger.
+
 ## Live DJ mode
 Header → **● Live DJ**. The AI performs your mashup in real time on the two decks, with no render wait, and you can steer it while it plays.
 - One program clock drives everything; each deck follows it with a phase-locked loop (tiny speed nudges, hard seek only when far off). Joins use the same plan as the renderer: bass-swap blends, drops, and cut-ups (songs trade the hook in 8/4/2/1-beat phrases).

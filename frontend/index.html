@@ -10,9 +10,9 @@
 <div class="app">
   <div id="healthBar" class="healthbar hidden" role="alert"></div>
   <header class="bar">
-    <div class="brand">Mashup<i>AI</i></div>
+    <div class="brand" aria-label="Mashup AI"><span class="disc" aria-hidden="true"></span>Mashup<i>AI</i></div>
     <div class="seg" role="tablist" aria-label="Main view"><button id="vDecks" role="tab" class="on" aria-selected="true">Decks</button><button id="vMash" role="tab" aria-selected="false" disabled title="Render a mashup to see it here">Mashup</button></div>
-    <label class="master" title="Tempo both decks sync to when no other deck is playing">Master tempo
+    <label class="master" title="Tempo both decks sync to when no other deck is playing">Tempo
       <input id="masterBpm" class="num" type="number" value="120" min="60" max="200" step="0.5" aria-label="Master tempo in BPM">
     </label>
     <button id="syncBoth" class="hw">Sync both</button>
@@ -20,7 +20,7 @@
       <div class="hx" id="hx"></div>
       <button id="folderBtn" class="folderbtn" title="Choose the folder where your music files live"><span id="folderLabel">Link music folder</span></button>
       <div id="spHead"></div>
-      <button id="aiToggle" class="narrow-only">AI mashup</button>
+      <button id="aiToggle" class="narrow-only">AI DJ</button>
     </div>
   </header>
 
@@ -58,7 +58,7 @@
   </main>
 
   <aside class="ai" id="aiPanel" aria-label="AI mashup">
-    <div class="aihead">AI mashup</div>
+    <div class="aihead">AI DJ</div>
     <div class="aibody">
       <section>
         <h3>Songs in this mashup</h3>

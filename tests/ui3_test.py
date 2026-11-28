@@ -51,7 +51,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Control+z"); time.sleep(0.2); check("undo again", pg.evaluate("state.plan.moves.map(m=>m.type).join()")==t0)
     # --- projects
     pg.click("text=Save project"); time.sleep(0.6)
-    pg.click("#hx >> text=Projects"); pg.wait_for_selector(".xdlg .hrow"); check("project listed", "Test set" in pg.inner_text(".xdlg"))
+    pg.click("#moreBtn"); pg.click("#hxMenu >> text=Projects"); pg.wait_for_selector(".xdlg .hrow"); check("project listed", "Test set" in pg.inner_text(".xdlg"))
     pg.evaluate("state.queue=[]; renderQueue()"); pg.click(".xdlg .hrow >> text=Open"); time.sleep(2.5)
     check("project reopens queue + plan", pg.evaluate("state.queue.length")==3 and pg.evaluate("!!state.plan"))
     # --- render, export, history
@@ -60,13 +60,14 @@ with sync_playwright() as p:
     r = pg.request.get(BASE + hrefs[0]); check("wav export downloads", r.ok and r.body()[:4]==b"RIFF", len(r.body())//1024)
     r = pg.request.get(BASE + hrefs[2]); check("cue sheet", r.ok and b"TRACK 03" in r.body())
     pg.keyboard.press("Space"); time.sleep(0.5); check("space plays mashup", pg.evaluate("!document.querySelector('#mixAudio').paused")); pg.keyboard.press("Space")
-    pg.click("#hx >> text=History"); pg.wait_for_selector(".xdlg .hrow"); check("history lists render", pg.locator(".xdlg .hrow").count()>=1)
+    pg.click("#moreBtn"); pg.click("#hxMenu >> text=History"); pg.wait_for_selector(".xdlg .hrow"); check("history lists render", pg.locator(".xdlg .hrow").count()>=1)
     pg.click(".xdlg .hrow >> nth=0"); time.sleep(0.6); check("history reload shows mashup", pg.evaluate("!!mash.job"))
     pg.screenshot(path=OUT + "/x1_mash.png")
     # --- MIDI dialog + recording
-    pg.click("#hx >> text=MIDI"); pg.wait_for_selector(".xdlg .keys"); check("midi dialog lists actions", pg.locator(".xdlg tr").count() > 15); pg.screenshot(path=OUT + "/x2_midi.png"); pg.keyboard.press("Escape")
+    pg.click("#moreBtn"); pg.click("#hxMenu >> text=MIDI controller"); pg.wait_for_selector(".xdlg .keys"); check("midi dialog lists actions", pg.locator(".xdlg tr").count() > 15); pg.screenshot(path=OUT + "/x2_midi.png"); pg.keyboard.press("Escape")
     pg.evaluate("setView('decks')"); pg.keyboard.press("z"); time.sleep(0.5)
-    pg.click("#recBtn"); time.sleep(3); check("recording state", "on" in (pg.get_attribute("#recBtn", "class") or ""))
+    pg.click("#moreBtn"); pg.click("#recBtn"); time.sleep(3); check("recording state", "rec" in (pg.get_attribute("#moreBtn", "class") or ""))
+    pg.click("#moreBtn")
     with pg.expect_download(timeout=20000) as dl: pg.click("#recBtn")
     path = dl.value.path(); import os; check("recording saved as mp3", os.path.getsize(path) > 5000, os.path.getsize(path))
     pg.screenshot(path=OUT + "/x3_decks.png")

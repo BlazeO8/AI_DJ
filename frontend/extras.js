@@ -133,7 +133,7 @@ if (Object.keys(midi.map).length) midiInit();
 /* ============================================================ record a live set */
 const rec = { mr: null, chunks: [], dest: null, t0: 0, timer: 0 };
 async function toggleRec() {
-  const b = $("#recBtn");
+  const b = $("#recBtn").querySelector("b"), mb = $("#moreBtn");
   if (rec.mr) { rec.mr.stop(); return; }
   try {
     const a = audioCtx(); await a.resume();
@@ -141,7 +141,7 @@ async function toggleRec() {
     rec.chunks = []; rec.mr = new MediaRecorder(rec.dest.stream);
     rec.mr.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
     rec.mr.onstop = async () => {
-      clearInterval(rec.timer); const mr = rec.mr; rec.mr = null; b.classList.remove("on"); b.textContent = "● Rec";
+      clearInterval(rec.timer); const mr = rec.mr; rec.mr = null; mb.classList.remove("rec"); mb.textContent = "More"; b.textContent = "Record a live set";
       toast("Saving your recording…", "", 0);
       try {
         const r = await fetch("/api/record", { method: "POST", body: new Blob(rec.chunks, { type: mr.mimeType }) }), j = await r.json();
@@ -149,8 +149,8 @@ async function toggleRec() {
         const aEl = el("a", { href: j.url, download: "live-set.mp3" }); document.body.append(aEl); aEl.click(); aEl.remove(); toast("Live set saved as MP3.");
       } catch (e) { toast("Couldn't save the recording: " + e.message, "err", 6000); }
     };
-    rec.mr.start(1000); rec.t0 = Date.now(); b.classList.add("on");
-    rec.timer = setInterval(() => { b.textContent = "■ " + fmt((Date.now() - rec.t0) / 1000); }, 500); b.textContent = "■ 0:00";
+    rec.mr.start(1000); rec.t0 = Date.now(); mb.classList.add("rec");
+    rec.timer = setInterval(() => { mb.textContent = "● " + fmt((Date.now() - rec.t0) / 1000); }, 500); mb.textContent = "● 0:00"; b.textContent = "Stop recording";
   } catch (e) { rec.mr = null; toast("Can't record here: " + e.message, "err", 5000); }
 }
 
@@ -248,10 +248,18 @@ window.renderQueue = function () { _renderQueue(); renderWheel(); };
 renderWheel();
 
 /* ============================================================ header buttons + health */
-$("#hx").append(
-  el("button", { id: "recBtn", class: "ghost", text: "● Rec", title: "Record what you play on the decks (saved as MP3)", onclick: toggleRec }),
-  el("button", { class: "ghost", text: "History", onclick: openHistory }), el("button", { class: "ghost", text: "Projects", onclick: openProjects }),
-  el("button", { class: "ghost", text: "MIDI", onclick: openMidi }), el("button", { class: "ghost", text: "?", title: "Keyboard shortcuts", "aria-label": "Keyboard shortcuts", onclick: showHelp }));
+const menuItem = (label, hint, fn, extra = {}) => el("button", { class: "mi", role: "menuitem", onclick: () => { closeMore(); fn(); }, ...extra }, el("b", { text: label }), el("span", { text: hint }));
+const moreMenu = el("div", { id: "hxMenu", class: "hxmenu hidden", role: "menu", "aria-label": "More tools" },
+  menuItem("Record a live set", "Saves what you play on the decks as MP3", toggleRec, { id: "recBtn" }),
+  menuItem("History", "Reopen an earlier render", openHistory),
+  menuItem("Projects", "Save and reopen your song lists and edits", openProjects),
+  menuItem("MIDI controller", "Map your hardware to the decks", openMidi),
+  menuItem("Keyboard shortcuts", "Press ? any time", showHelp));
+const moreBtn = el("button", { id: "moreBtn", class: "ghost", "aria-haspopup": "menu", "aria-expanded": "false", text: "More", onclick: e => { e.stopPropagation(); const open = moreMenu.classList.toggle("hidden") === false; moreBtn.setAttribute("aria-expanded", String(open)); } });
+function closeMore() { moreMenu.classList.add("hidden"); moreBtn.setAttribute("aria-expanded", "false"); }
+document.addEventListener("click", e => { if (!moreMenu.contains(e.target)) closeMore(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMore(); });
+$("#hx").append(moreBtn, moreMenu);
 (async function health() {
   try {
     const h = await api("/api/health"), bad = h.checks.filter(c => !c.ok && !/optional/i.test(c.name));

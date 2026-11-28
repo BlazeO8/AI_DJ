@@ -154,12 +154,12 @@ function liveUI(rebuild) {
     const b = (t, f, title) => el("button", { class: "mini", text: t, title, onclick: f });
     ui = live.ui = { root: el("div", { id: "liveBar", class: "livebar hidden", role: "region", "aria-label": "Live DJ" }), now: el("div", { class: "lnow" }), next: el("div", { class: "lnext" }), log: el("div", { class: "llog" }),
       stop: b("■ Stop", () => liveStop(false), "Stop the live set") };
-    ui.root.append(el("div", { class: "lrow" }, el("b", { class: "lbadge", text: "● LIVE" }), ui.now, ui.next),
+    ui.root.append(el("div", { class: "lrow" }, el("b", { class: "lvtag", text: "Live" }), ui.now, ui.next),
       el("div", { class: "lrow" }, b("Skip →", liveSkip, "Go to the next join now"), b("Hold 8", liveHold, "Loop these 8 bars until pressed again"), b("↶ Replay 8", liveRepeat, "Play the last 8 bars again"),
         b("Hype", () => liveMood("drop"), "Make the next join a drop"), b("Chill", () => liveMood("blend"), "Make the next join a smooth blend"), b("Cut-up", () => liveMood("cutup"), "Trade the hook back and forth"), say, ui.stop), ui.log);
     document.body.append(ui.root);
   }
-  ui.root.classList.toggle("hidden", !live.on && !live.log.length);
+  ui.root.classList.toggle("hidden", !live.on);
   const x = live.on && live.items.find(i => live.p >= i.start && live.p < i.end);
   if (live.on) {
     const nxt = liveBarsToNext(), cur = x || live.items[live.items.length - 1];
@@ -168,5 +168,5 @@ function liveUI(rebuild) {
   }
   ui.log.textContent = live.log.join("  ·  ");
 }
-$("#hx").prepend(el("button", { id: "liveBtn", class: "ghost", text: "● Live DJ", title: "Let the AI perform your mashup live, in real time, and steer it as it plays", onclick: () => (live.on ? liveStop(false) : liveStart()) }));
-setInterval(() => { const b = $("#liveBtn"); if (b) { b.classList.toggle("on", live.on); b.textContent = live.on ? "■ Live" : "● Live DJ"; } }, 300);
+$("#hx").before(el("button", { id: "liveBtn", class: "livebtn", text: "Live DJ", title: "Let the AI perform your mashup live, in real time, and steer it as it plays", onclick: () => (live.on ? liveStop(false) : liveStart()) }));
+setInterval(() => { const b = $("#liveBtn"); if (b) { b.classList.toggle("on", live.on); b.textContent = live.on ? "Stop live" : "Live DJ"; } }, 300);

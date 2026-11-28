@@ -66,10 +66,10 @@ function arcPath(cx, cy, r, a0, a1) {
 }
 function knob(label, color, onchange) {
   const s = svgEl("svg", { width: 46, height: 46, viewBox: "0 0 46 46" });
-  const track = svgEl("path", { d: arcPath(23, 23, 20, -135, 135), fill: "none", stroke: "#2c3240", "stroke-width": 3, "stroke-linecap": "round" });
+  const track = svgEl("path", { d: arcPath(23, 23, 20, -135, 135), fill: "none", stroke: "#352d40", "stroke-width": 3, "stroke-linecap": "round" });
   const val = svgEl("path", { fill: "none", stroke: color, "stroke-width": 3, "stroke-linecap": "round" });
-  const body = svgEl("circle", { cx: 23, cy: 23, r: 15, fill: "#222733", stroke: "#3a4150" });
-  const ptr = svgEl("line", { x1: 23, y1: 12, x2: 23, y2: 19, stroke: "#e7e9ef", "stroke-width": 2.2, "stroke-linecap": "round" });
+  const body = svgEl("circle", { cx: 23, cy: 23, r: 15, fill: "#251e2f", stroke: "#463d52" });
+  const ptr = svgEl("line", { x1: 23, y1: 12, x2: 23, y2: 19, stroke: "#f1ebe6", "stroke-width": 2.2, "stroke-linecap": "round" });
   s.append(track, val, body, ptr);
   const k = el("div", { class: "knob", tabindex: 0, role: "slider", "aria-label": label, "aria-valuemin": -1, "aria-valuemax": 1, "aria-valuenow": 0, title: "Drag up or down. Double-click to reset." }, s);
   let p = 0;
@@ -96,7 +96,7 @@ class Deck {
     this.base = 1; this.trim = 0; this.rate = 1; this.vol = 0.9; this.node = null; this.level = 0;
     this.audio = new Audio(); this.audio.preservesPitch = true; this.audio.preload = "auto";
     this.audio.addEventListener("play", () => this.playState()); this.audio.addEventListener("pause", () => this.playState()); this.audio.addEventListener("ended", () => this.playState());
-    this.color = id === "A" ? "#ff9a2e" : "#3cc8ff";
+    this.color = id === "A" ? "#f4b21b" : "#19b5b0";
     this.build();
   }
   build() {
@@ -114,11 +114,11 @@ class Deck {
     this.beatBtn = el("button", { class: "beatbtn", text: "Start on beat", title: "Start this deck in time with the other deck", onclick: () => this.beatMatch() });
     // jog wheel
     const s = svgEl("svg", { viewBox: "0 0 118 118" });
-    s.append(svgEl("circle", { cx: 59, cy: 59, r: 57, fill: "#10131a", stroke: "#2f3643" }));
-    for (let i = 0; i < 48; i++) { const a = i * 7.5; s.append(svgEl("line", { x1: 59, y1: 4, x2: 59, y2: i % 4 ? 8 : 11, stroke: "#3b4252", "stroke-width": i % 4 ? 1 : 1.6, transform: `rotate(${a} 59 59)` })); }
-    s.append(svgEl("circle", { cx: 59, cy: 59, r: 42, fill: "#1a1e26", stroke: this.color, "stroke-opacity": .55, "stroke-width": 2 }));
+    s.append(svgEl("circle", { cx: 59, cy: 59, r: 57, fill: "#0d0a12", stroke: "#352d40" }));
+    for (let i = 0; i < 48; i++) { const a = i * 7.5; s.append(svgEl("line", { x1: 59, y1: 4, x2: 59, y2: i % 4 ? 8 : 11, stroke: "#463d52", "stroke-width": i % 4 ? 1 : 1.6, transform: `rotate(${a} 59 59)` })); }
+    s.append(svgEl("circle", { cx: 59, cy: 59, r: 42, fill: "#1b1624", stroke: this.color, "stroke-opacity": .55, "stroke-width": 2 }));
     this.marker = svgEl("line", { x1: 59, y1: 20, x2: 59, y2: 36, stroke: this.color, "stroke-width": 4, "stroke-linecap": "round" });
-    s.append(this.marker, svgEl("circle", { cx: 59, cy: 59, r: 17, fill: "#12151b", stroke: "#2f3643" }));
+    s.append(this.marker, svgEl("circle", { cx: 59, cy: 59, r: 17, fill: "#120e18", stroke: "#352d40" }));
     const lt = svgEl("text", { x: 59, y: 66, "text-anchor": "middle", fill: this.color, "font-size": 20, "font-weight": 700 }); lt.textContent = this.id; lt.style.fontFamily = "var(--num)";
     s.append(lt);
     this.jog = el("div", { class: "jog" }, s);
@@ -223,7 +223,7 @@ const vuEls = {};
     for (let i = 0; i < 14; i++) { const s = el("i", { class: i > 11 ? "h" : i > 8 ? "m" : "" }); vu.append(s); segs.push(s); }
     vuEls[id] = segs;
     chs.append(el("div", { class: "ch " + id.toLowerCase() },
-      knob("HIGH", c, p => d.setEq("high", p)), knob("MID", c, p => d.setEq("mid", p)), knob("LOW", c, p => d.setEq("low", p)),
+      knob("High", c, p => d.setEq("high", p)), knob("Mid", c, p => d.setEq("mid", p)), knob("Low", c, p => d.setEq("low", p)),
       el("div", { class: "fv" }, vu, fader)));
   }
   const x = el("input", { type: "range", class: "xf", min: 0, max: 1, step: 0.01, value: 0.5, "aria-label": "Crossfader" });
@@ -235,7 +235,7 @@ $("#syncBoth").addEventListener("click", () => { const m = parseFloat($("#master
 
 /* ---------- waveform drawing ---------- */
 const scrollC = { A: $("#scrollA"), B: $("#scrollB") }, overC = { A: $("#overA"), B: $("#overB") };
-const BAND_L = [255, 88, 52], BAND_M = [66, 222, 120], BAND_H = [92, 176, 255];   // bass red, mids green, highs blue
+const BAND_L = [255, 106, 61], BAND_M = [255, 226, 150], BAND_H = [96, 216, 214];   // bass vermilion, mids cream, highs aqua
 function drawScroll(d) {
   const c = scrollC[d.id], [w, h, dpr] = sizeCanvas(c), g = c.getContext("2d"), t = d.track;
   g.fillStyle = "#0c0e13"; g.fillRect(0, 0, w, h);
@@ -558,16 +558,16 @@ async function planNow(overrides) {
   $("#planBtn").disabled = false;
 }
 $("#planBtn").addEventListener("click", () => planNow(null));
-const PAL = ["#ff9a2e", "#3cc8ff", "#b392ff", "#4fd38a", "#f2c14e", "#ff7a90", "#6ea8ff", "#ffb36b"];
+const PAL = ["#f4b21b", "#19b5b0", "#ff4f87", "#6fd3a0", "#ffd166", "#ff8aa8", "#7aa7ff", "#ffb86b"];
 const MOVE = { blend: "Blend", layer: "Hook layer", drop: "Drop" };
-const MOVE_COL = { blend: "#6ea8ff", layer: "#b392ff", drop: "#ff6b6b", repeat: "#f2c14e", roll: "#f2c14e", start: "#8a90a0" };
+const MOVE_COL = { blend: "#7aa7ff", layer: "#ff4f87", drop: "#ff6b6b", repeat: "#f4b21b", roll: "#f4b21b", start: "#a096ab" };
 const scoreColor = s => (s >= 70 ? "var(--ok)" : s >= 40 ? "var(--warn)" : "var(--bad)");
 function replanWithMoves() { planNow({ moves: state.plan.moves.map(m => ({ type: m.type, bars: m.bars, fx: m.fx || [] })), hooks: state.hooks, hook_times: state.hookTimes || {} }); }
 function hear(t, time) {   // load the song on deck A and start playing at `time`
   decks.A.load(t);
   decks.A.audio.addEventListener("loadedmetadata", () => { decks.A.audio.currentTime = Math.max(0, time - 0.05); decks.A.audio.play().catch(() => {}); }, { once: true });
 }
-const SEC_COL = { intro: "#4a5163", verse: "#6b7388", hook: "#b392ff", break: "#2f3544", outro: "#4a5163" };
+const SEC_COL = { intro: "#4c4258", verse: "#7a6f87", hook: "#ff4f87", break: "#2f2838", outro: "#4c4258" };
 function sectionStrip(it, t) {
   const row = el("div", { class: "secs", "aria-label": `Sections of ${it.name}` });
   it.sections.forEach(sc => {
